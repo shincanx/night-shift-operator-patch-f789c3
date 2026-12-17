@@ -11,14 +11,15 @@ from pathlib import Path
 def main() -> None:
     here = Path(__file__).resolve().parent
     source = here / "patch.png"
-    out_dir = Path(os.environ["MAKEFUN_OUTPUT_DIR"])
+    out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
     data = source.read_bytes()
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("patch.png is not a PNG")
     if len(data) > 1_048_576:
         raise ValueError("patch.png exceeds the 1 MiB gate")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.png").write_bytes(data)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.png"), "wb") as fh:
+        fh.write(data)
 
 
 if __name__ == "__main__":
